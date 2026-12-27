@@ -35,4 +35,12 @@ Expected: a brute-force alert for `192.0.2.10` after the third entry.
 
 ## Verification and limitations
 
-Compiled successfully with GCC C++17 (two signed/unsigned comparison warnings). A synthetic-log smoke test verified per-IP failed-login and suspicious-pattern alerts. This is **offline log analysis**, not a live packet-capture IDS, SIEM or production-grade detector. Matching is case-sensitive and limited to configured strings. Future improvements include robust parsing, safe Unicode handling, time-window thresholds, alert deduplication, resource cleanup and automated tests.
+The detector supports the default `logs.txt` or a log file supplied as a command-line argument (for example, `./mini_ids sample.txt`). It processes bounded batches and uses safe byte indexing for non-ASCII text. Missing IP fields are not combined into a fictitious brute-force source.
+
+Run the isolated synthetic-log tests (Python 3 and G++):
+
+```bash
+python tests/test_cli.py -v
+```
+
+The tests compile C++17 with warnings treated as errors and check per-IP thresholds, missing IP fields, known patterns in non-ASCII log text, batch boundaries and file/argument errors. This is **offline stored-log analysis**, not live packet capture, a SIEM, or a production-grade detector. Pattern matching remains case-sensitive and limited to configured strings. The per-IP threshold covers the whole file; there is no timed alert deduplication or full parser.
