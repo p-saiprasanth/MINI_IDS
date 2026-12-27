@@ -1,67 +1,38 @@
-# Mini IDS
+# Mini IDS — Log-Based Intrusion Detection Prototype
 
-A small C++ intrusion detection system (IDS) prototype that scans a log file for suspicious activity and reports alerts.
+A C++ educational security project that analyzes stored log entries and reports repeated failed logins and suspicious text patterns. It demonstrates trie-based string matching, queue processing and per-IP event counting.
 
-## Project Overview
+## How it works
 
-`Mini_IDS` reads log entries from `logs.txt`, checks each entry for:
-- repeated failed login attempts by IP address
-- SQL injection patterns
-- dangerous command strings
+1. Loads the lines from `logs.txt` into a queue.
+2. Extracts the IP field in `IP=<address>` format from each entry.
+3. Tracks lines containing `Failed login` per IP. An alert is emitted on the third and subsequent failed attempts.
+4. Compares individual log lines against configured suspicious SQL and command string patterns using a trie.
+5. Displays alerts in the terminal.
 
-It uses a Trie data structure to efficiently match suspicious text patterns within logs.
+## Build and run
 
-## Features
+```bash
+g++ -std=c++17 -Wall -Wextra main.cpp -o mini_ids
+./mini_ids
+```
 
-- Detects brute force login attacks when an IP has 3 or more `Failed login` entries
-- Detects malicious patterns such as:
-  - `' OR '1'='1`
-  - `DROP TABLE`
-  - `UNION SELECT`
-  - `sudo rm -rf`
-  - `shutdown`
-  - `wget malicious`
-- Prints alert messages to the console when suspicious activity is found
+Use a C++ compiler and run from a directory containing `logs.txt`. On Windows, run `mini_ids.exe`. For testing, use a fictional log sample with documentation-reserved IP addresses, for example:
+
+```text
+event IP=192.0.2.10 Failed login
+event IP=192.0.2.10 Failed login
+event IP=192.0.2.10 Failed login
+```
+
+Expected: a brute-force alert for `192.0.2.10` after the third entry.
 
 ## Files
 
-- `main.cpp` - main source code implementing the IDS logic
-- `logs.txt` - sample log file input
-- `README.md` - this project description
+- `main.cpp`: trie implementation, queue processing and detection logic.
+- `logs.txt`: sample input.
+- `CCC REPORT.pdf`: academic project report.
 
-## Build Instructions
+## Verification and limitations
 
-Use a C++ compiler such as `g++` or Microsoft Visual C++.
-
-Example with `g++`:
-
-```bash
-cd "c:\Users\prasa\Downloads\Coding Skills Project\Mini_IDS"
-g++ main.cpp -o Mini_IDS.exe
-```
-
-## Run Instructions
-
-Ensure `logs.txt` is present in the same folder as the executable, then run:
-
-```bash
-Mini_IDS.exe
-```
-
-The program will process each log line and print alerts for suspicious activity.
-
-## Log Format
-
-The IDS expects log lines containing an `IP=` field. Example:
-
-```text
-2026-04-30 12:00:00 IP=192.168.1.10 User=admin Failed login
-```
-
-If a line has no `IP=` field, the program reports the source IP as `Unknown`.
-
-## Notes
-
-- This is a simple educational prototype, not a production IDS.
-- The suspicious pattern list is hard-coded in `main.cpp`.
-- You can extend the logic by adding more patterns or thresholds.
+Compiled successfully with GCC C++17 (two signed/unsigned comparison warnings). A synthetic-log smoke test verified per-IP failed-login and suspicious-pattern alerts. This is **offline log analysis**, not a live packet-capture IDS, SIEM or production-grade detector. Matching is case-sensitive and limited to configured strings. Future improvements include robust parsing, safe Unicode handling, time-window thresholds, alert deduplication, resource cleanup and automated tests.
